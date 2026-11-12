@@ -1,6 +1,11 @@
 package com.faraz.studentmanagementapi.controller;
 
-import com.faraz.studentmanagementapi.dto.*;
+import com.faraz.studentmanagementapi.dto.request.CreateStudentRequestDTO;
+import com.faraz.studentmanagementapi.dto.request.UpdateStudentRequestDTO;
+import com.faraz.studentmanagementapi.dto.response.ApiSuccessResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.CreateStudentResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.StudentResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.UpdateStudentResponseDTO;
 import com.faraz.studentmanagementapi.service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;

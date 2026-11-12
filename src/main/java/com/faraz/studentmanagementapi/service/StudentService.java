@@ -1,7 +1,11 @@
 package com.faraz.studentmanagementapi.service;
 
 import com.faraz.studentmanagementapi.aop.annotation.TrackExecutionTime;
-import com.faraz.studentmanagementapi.dto.*;
+import com.faraz.studentmanagementapi.dto.request.CreateStudentRequestDTO;
+import com.faraz.studentmanagementapi.dto.request.UpdateStudentRequestDTO;
+import com.faraz.studentmanagementapi.dto.response.CreateStudentResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.StudentResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.UpdateStudentResponseDTO;
 import com.faraz.studentmanagementapi.entity.Student;
 import com.faraz.studentmanagementapi.exception.DuplicateResourceException;
 import com.faraz.studentmanagementapi.exception.ResourceNotFoundException;
@@ -10,7 +14,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
 
 @Service
 public class StudentService {
@@ -85,8 +88,6 @@ public class StudentService {
         existingStudent.setName(studentRequestDTO.getName());
         existingStudent.setAge(studentRequestDTO.getAge());
         existingStudent.setRollNo(studentRequestDTO.getRollNo());
-        existingStudent.setSubject(studentRequestDTO.getSubject());
-        existingStudent.setUpdatedAt(LocalDateTime.now());
 
         Student savedStudent = studentRepository.save(existingStudent);
         return mapToUpdateStudentResponseDTO(savedStudent);
@@ -117,7 +118,7 @@ public class StudentService {
         studentRepository.save(studentToDelete);
     }
 
-    // Mapping methods
+    // MAPPING METHODS
     private Student mapToEntity
     (CreateStudentRequestDTO studentRequestDTO) {
 
@@ -126,9 +127,6 @@ public class StudentService {
         student.setAge(studentRequestDTO.getAge());
         student.setEmail(studentRequestDTO.getEmail());
         student.setRollNo(studentRequestDTO.getRollNo());
-        student.setSubject(studentRequestDTO.getSubject());
-        student.setCreatedAt(LocalDateTime.now());
-        student.setUpdatedAt(LocalDateTime.now());
 
         student.setDeleted(false);
 
@@ -145,7 +143,6 @@ public class StudentService {
         responseDTO.setAge(student.getAge());
         responseDTO.setEmail(student.getEmail());
         responseDTO.setRollNo(student.getRollNo());
-        responseDTO.setSubject(student.getSubject());
         responseDTO.setCreatedAt(student.getCreatedAt());
         responseDTO.setUpdatedAt(student.getUpdatedAt());
         return responseDTO;
@@ -158,7 +155,6 @@ public class StudentService {
         responseDTO.setAge(student.getAge());
         responseDTO.setEmail(student.getEmail());
         responseDTO.setRollNo(student.getRollNo());
-        responseDTO.setSubject(student.getSubject());
         responseDTO.setCreatedAt(student.getCreatedAt());
         responseDTO.setUpdatedAt(student.getUpdatedAt());
         return responseDTO;
@@ -174,7 +170,6 @@ public class StudentService {
         responseDTO.setAge(student.getAge());
         responseDTO.setEmail(student.getEmail());
         responseDTO.setRollNo(student.getRollNo());
-        responseDTO.setSubject(student.getSubject());
         responseDTO.setUpdatedAt(student.getUpdatedAt());
         return responseDTO;
     }

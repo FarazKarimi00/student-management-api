@@ -27,22 +27,50 @@ public class AuthorizationFilter implements Filter {
 
         boolean isHardDelete = method.equals("DELETE")
                 && path.matches("/api/students/[0-9]+");
-
         boolean isSoftDelete = method.equals("PATCH")
                 && path.matches("/api/students/delete-soft/[0-9]+");
 
+        boolean isCreateDepartment = method.equals("POST")
+                && path.matches("/api/departments");
+        boolean isUpdateDepartment = method.equals("PUT")
+                && path.matches("/api/departments/[0-9]+");
+        boolean isDeleteDepartment = method.equals("DELETE")
+                && path.matches("/api/departments/[0-9]+");
+
+        boolean isCreateSportsClub = method.equals("POST")
+                && path.matches("/api/sports-club");
+        boolean isUpdateSportsClub = method.equals("PUT")
+                && path.matches("/api/sports-club/[0-9]+");
+        boolean isDeleteSportsClub = method.equals("DELETE")
+                && path.matches("/api/sports-club/[0-9]+");
+
+
         if((isHardDelete || isSoftDelete) && !"ADMIN".equals(role)) {
-            httpResponse.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            httpResponse.setContentType("application/json");
-            httpResponse.getWriter().write(
-                    "{\n" +
-                            "    \"success\" : false,\n" +
-                            "    \"message\" : \"Access denied. ADMIN role required.\"\n" +
-                            "}\n"
-            );
+            sendForbiddenResponse(httpResponse);
+            return;
+        }
+        if((isCreateDepartment || isUpdateDepartment || isDeleteDepartment)
+                && !"ADMIN".equals(role)) {
+            sendForbiddenResponse(httpResponse);
+            return;
+        }
+        if((isCreateSportsClub || isUpdateSportsClub || isDeleteSportsClub)
+                && !"ADMIN".equals(role)) {
+            sendForbiddenResponse(httpResponse);
             return;
         }
 
         filterChain.doFilter(servletRequest, servletResponse);
+    }
+
+    private void sendForbiddenResponse(HttpServletResponse response) throws IOException{
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setContentType("application/json");
+        response.getWriter().write(
+                "{\n" +
+                        "    \"success\" : false,\n" +
+                        "    \"message\" : \"Access denied. ADMIN role required.\"\n" +
+                        "}\n"
+        );
     }
 }

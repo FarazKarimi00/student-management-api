@@ -1,7 +1,7 @@
 package com.faraz.studentmanagementapi.exception;
 
-import com.faraz.studentmanagementapi.dto.ExceptionResponseDTO;
-import com.faraz.studentmanagementapi.dto.ValidationExceptionResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.ExceptionResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.ValidationExceptionResponseDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
