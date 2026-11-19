@@ -4,7 +4,13 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@NoArgsConstructor
 public class UpdateStudentRequestDTO {
 
     @NotBlank(message = "Name cannot be empty, blank or null")
@@ -20,36 +26,4 @@ public class UpdateStudentRequestDTO {
 
     @NotBlank(message = "Subject is required")
     private String subject;
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Integer getAge() {
-        return age;
-    }
-
-    public void setAge(Integer age) {
-        this.age = age;
-    }
-
-    public Integer getRollNo() {
-        return rollNo;
-    }
-
-    public void setRollNo(Integer rollNo) {
-        this.rollNo = rollNo;
-    }
-
-    public String getSubject() {
-        return subject;
-    }
-
-    public void setSubject(String subject) {
-        this.subject = subject;
-    }
 }

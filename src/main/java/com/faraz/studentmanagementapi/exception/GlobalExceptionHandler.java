@@ -87,7 +87,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ExceptionResponseDTO> handleRuntimeException
             (RuntimeException ex, HttpServletRequest request) {
-
         ExceptionResponseDTO exceptionResp = new ExceptionResponseDTO(
                 LocalDateTime.now(),
                 false,
@@ -106,7 +105,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ExceptionResponseDTO> handleException
             (Exception ex, HttpServletRequest request) {
-
         ExceptionResponseDTO exceptionResp = new ExceptionResponseDTO(
                 LocalDateTime.now(),
                 false,
