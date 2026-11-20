@@ -46,5 +46,4 @@ public class LoggingInterceptor implements HandlerInterceptor {
         System.out.println("Response status: " + response.getStatus());
         System.out.println();
     }
-
 }
