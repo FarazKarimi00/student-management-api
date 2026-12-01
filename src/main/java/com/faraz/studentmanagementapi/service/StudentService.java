@@ -4,11 +4,14 @@ import com.faraz.studentmanagementapi.aop.annotation.TrackExecutionTime;
 import com.faraz.studentmanagementapi.dto.request.CreateStudentRequestDTO;
 import com.faraz.studentmanagementapi.dto.request.UpdateStudentRequestDTO;
 import com.faraz.studentmanagementapi.dto.response.CreateStudentResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.StudentProfileResponseDTO;
 import com.faraz.studentmanagementapi.dto.response.StudentResponseDTO;
 import com.faraz.studentmanagementapi.dto.response.UpdateStudentResponseDTO;
 import com.faraz.studentmanagementapi.entity.Student;
+import com.faraz.studentmanagementapi.entity.StudentProfile;
 import com.faraz.studentmanagementapi.exception.DuplicateResourceException;
 import com.faraz.studentmanagementapi.exception.ResourceNotFoundException;
+import com.faraz.studentmanagementapi.mapper.StudentProfileMapper;
 import com.faraz.studentmanagementapi.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 
@@ -19,23 +22,23 @@ import java.util.List;
 public class StudentService {
 
     private final StudentRepository studentRepository;
+    private final StudentProfileMapper studentProfileMapper;
 
-    public StudentService(StudentRepository studentRepository) {
+    public StudentService(StudentRepository studentRepository, StudentProfileMapper studentProfileMapper) {
         this.studentRepository = studentRepository;
+        this.studentProfileMapper = studentProfileMapper;
     }
 
     // CREATE
     @TrackExecutionTime(operation = "CREATE_STUDENT")
-    public CreateStudentResponseDTO createStudent
-    (CreateStudentRequestDTO studentRequestDTO) {
-
+    public CreateStudentResponseDTO createStudent(CreateStudentRequestDTO studentRequestDTO) {
         Student student = mapToEntity(studentRequestDTO);
-
         if(emailExists(student.getEmail())) {
             throw new DuplicateResourceException
                     ("Student with email " + student.getEmail() + " already exists");
         }
-
+        StudentProfile studentProfile = studentProfileMapper.mapToStudentProfile(studentRequestDTO.getStudentProfile());
+        student.setStudentProfile(studentProfile);
         Student studentResp = studentRepository.save(student);
         return mapToCreateStudentResponseDTO(studentResp);
     }
@@ -145,6 +148,9 @@ public class StudentService {
         responseDTO.setRollNo(student.getRollNo());
         responseDTO.setCreatedAt(student.getCreatedAt());
         responseDTO.setUpdatedAt(student.getUpdatedAt());
+        StudentProfileResponseDTO studentProfileResponse = studentProfileMapper
+                .mapToStudentProfileResponseDTO(student.getStudentProfile());
+        responseDTO.setStudentProfile(studentProfileResponse);
         return responseDTO;
     }
 
@@ -157,6 +163,9 @@ public class StudentService {
         responseDTO.setRollNo(student.getRollNo());
         responseDTO.setCreatedAt(student.getCreatedAt());
         responseDTO.setUpdatedAt(student.getUpdatedAt());
+        StudentProfileResponseDTO studentProfileResponse
+                = studentProfileMapper.mapToStudentProfileResponseDTO(student.getStudentProfile());
+        responseDTO.setStudentProfile(studentProfileResponse);
         return responseDTO;
     }
 

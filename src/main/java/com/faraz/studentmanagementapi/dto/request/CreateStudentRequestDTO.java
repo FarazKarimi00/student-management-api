@@ -1,5 +1,6 @@
 package com.faraz.studentmanagementapi.dto.request;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -27,4 +28,8 @@ public class CreateStudentRequestDTO {
 
     @NotNull(message = "Roll number is required")
     private Integer rollNo;
+
+    @NotNull(message = "Profile should not be empty")
+    @Valid
+    private StudentProfileRequestDTO studentProfile;
 }

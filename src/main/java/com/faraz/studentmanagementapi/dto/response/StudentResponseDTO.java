@@ -18,4 +18,5 @@ public class StudentResponseDTO {
     private String subject;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private StudentProfileResponseDTO studentProfile;
 }

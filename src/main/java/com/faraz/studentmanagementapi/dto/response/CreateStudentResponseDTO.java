@@ -17,4 +17,5 @@ public class CreateStudentResponseDTO {
     private int rollNo;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private StudentProfileResponseDTO studentProfile;
 }
