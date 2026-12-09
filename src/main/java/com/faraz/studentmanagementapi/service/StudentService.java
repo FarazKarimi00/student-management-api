@@ -2,6 +2,7 @@ package com.faraz.studentmanagementapi.service;
 
 import com.faraz.studentmanagementapi.aop.annotation.TrackExecutionTime;
 import com.faraz.studentmanagementapi.dto.request.CreateStudentRequestDTO;
+import com.faraz.studentmanagementapi.dto.request.StudentProfileRequestDTO;
 import com.faraz.studentmanagementapi.dto.request.UpdateStudentRequestDTO;
 import com.faraz.studentmanagementapi.dto.response.CreateStudentResponseDTO;
 import com.faraz.studentmanagementapi.dto.response.StudentProfileResponseDTO;
@@ -14,6 +15,7 @@ import com.faraz.studentmanagementapi.exception.ResourceNotFoundException;
 import com.faraz.studentmanagementapi.mapper.StudentProfileMapper;
 import com.faraz.studentmanagementapi.repository.StudentRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -120,6 +122,43 @@ public class StudentService {
         studentToDelete.setUpdatedAt(LocalDateTime.now());
         studentRepository.save(studentToDelete);
     }
+
+    // GET STUDENT PROFILE
+    @TrackExecutionTime(operation = "GET_STUDENT_PROFILE")
+    public StudentProfileResponseDTO getStudentProfile(Long studentId) {
+        Student existingStudent = studentRepository.findById(studentId).orElseThrow(
+                () -> new ResourceNotFoundException("Student for id: " + studentId + " not found")
+        );
+        StudentProfile studentProfile = existingStudent.getStudentProfile();
+        if(studentProfile == null) {
+            throw new ResourceNotFoundException("Profile for student with student_id " + studentId + " not found");
+        }
+        return studentProfileMapper.mapToStudentProfileResponseDTO(studentProfile);
+    }
+
+
+    // UPDATE STUDENT PROFILE
+    @TrackExecutionTime(operation = "UPDATE_STUDENT_PROFILE")
+    @Transactional
+    public StudentProfileResponseDTO updateStudentProfile(StudentProfileRequestDTO studentProfileRequest, Long studentId) {
+        Student existingStudent = studentRepository.findById(studentId).orElseThrow(
+                () -> new ResourceNotFoundException("Student not found for id: " + studentId)
+        );
+        StudentProfile studentProfile = existingStudent.getStudentProfile();
+        if(studentProfile == null) {
+            throw new ResourceNotFoundException("Profile for student with student_id " + studentId + " not found");
+        }
+        studentProfile.setAddress(studentProfileRequest.getAddress());
+        studentProfile.setBio(studentProfileRequest.getBio());
+        studentProfile.setBloodGroup(studentProfileRequest.getBloodGroup());
+        studentProfile.setCity(studentProfileRequest.getCity());
+        studentProfile.setDateOfBirth(studentProfileRequest.getDateOfBirth());
+        studentProfile.setGender(studentProfileRequest.getGender());
+        studentProfile.setPhoneNumber(studentProfileRequest.getPhoneNumber());
+        studentProfile.setState(studentProfileRequest.getState());
+        return studentProfileMapper.mapToStudentProfileResponseDTO(studentProfile);
+    }
+
 
     // MAPPING METHODS
     private Student mapToEntity

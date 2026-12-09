@@ -1,11 +1,9 @@
 package com.faraz.studentmanagementapi.controller;
 
 import com.faraz.studentmanagementapi.dto.request.CreateStudentRequestDTO;
+import com.faraz.studentmanagementapi.dto.request.StudentProfileRequestDTO;
 import com.faraz.studentmanagementapi.dto.request.UpdateStudentRequestDTO;
-import com.faraz.studentmanagementapi.dto.response.ApiSuccessResponseDTO;
-import com.faraz.studentmanagementapi.dto.response.CreateStudentResponseDTO;
-import com.faraz.studentmanagementapi.dto.response.StudentResponseDTO;
-import com.faraz.studentmanagementapi.dto.response.UpdateStudentResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.*;
 import com.faraz.studentmanagementapi.service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -112,6 +110,34 @@ public class StudentController {
         studentService.deleteStudentSoftly(id);
         return ResponseEntity.noContent().build();
     }
+
+    // GET STUDENT PROFILE
+    @GetMapping("/{studentId}/profile")
+    public ResponseEntity<ApiSuccessResponseDTO<StudentProfileResponseDTO>> getStudentProfile(@PathVariable Long studentId) {
+        StudentProfileResponseDTO studentProfileResponse = studentService.getStudentProfile(studentId);
+        ApiSuccessResponseDTO<StudentProfileResponseDTO> response = new ApiSuccessResponseDTO<>(
+                LocalDateTime.now(),
+                true,
+                "Student Profile fetched successfully",
+                studentProfileResponse
+        );
+        return ResponseEntity.ok(response);
+    }
+
+    // UPDATE STUDENT PROFILE
+    @PutMapping("/{studentId}/profile")
+    public ResponseEntity<ApiSuccessResponseDTO<StudentProfileResponseDTO>> updateStudentProfile
+    (@Valid @RequestBody StudentProfileRequestDTO studentProfileRequest, @PathVariable Long studentId) {
+        StudentProfileResponseDTO studentProfileResponse = studentService.updateStudentProfile(studentProfileRequest, studentId);
+        ApiSuccessResponseDTO<StudentProfileResponseDTO> response = new ApiSuccessResponseDTO<>(
+                LocalDateTime.now(),
+                true,
+                "Student Profile updated successfully",
+                studentProfileResponse
+        );
+        return ResponseEntity.ok(response);
+    }
+
 }
 
 
