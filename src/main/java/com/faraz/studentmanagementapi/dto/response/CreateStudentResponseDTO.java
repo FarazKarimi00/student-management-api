@@ -18,4 +18,5 @@ public class CreateStudentResponseDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private StudentProfileResponseDTO studentProfile;
+    private Long departmentId;
 }

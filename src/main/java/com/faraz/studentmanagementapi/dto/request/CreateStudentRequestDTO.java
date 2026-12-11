@@ -32,4 +32,8 @@ public class CreateStudentRequestDTO {
     @NotNull(message = "Profile should not be empty")
     @Valid
     private StudentProfileRequestDTO studentProfile;
+
+    @NotNull(message = "Department id cannot be null and not be zero")
+    @Positive(message = "Department id should be positive")
+    private Long departmentId;
 }

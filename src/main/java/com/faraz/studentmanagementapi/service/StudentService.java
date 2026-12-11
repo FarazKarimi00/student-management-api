@@ -8,11 +8,13 @@ import com.faraz.studentmanagementapi.dto.response.CreateStudentResponseDTO;
 import com.faraz.studentmanagementapi.dto.response.StudentProfileResponseDTO;
 import com.faraz.studentmanagementapi.dto.response.StudentResponseDTO;
 import com.faraz.studentmanagementapi.dto.response.UpdateStudentResponseDTO;
+import com.faraz.studentmanagementapi.entity.Department;
 import com.faraz.studentmanagementapi.entity.Student;
 import com.faraz.studentmanagementapi.entity.StudentProfile;
 import com.faraz.studentmanagementapi.exception.DuplicateResourceException;
 import com.faraz.studentmanagementapi.exception.ResourceNotFoundException;
 import com.faraz.studentmanagementapi.mapper.StudentProfileMapper;
+import com.faraz.studentmanagementapi.repository.DepartmentRepository;
 import com.faraz.studentmanagementapi.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,10 +27,12 @@ public class StudentService {
 
     private final StudentRepository studentRepository;
     private final StudentProfileMapper studentProfileMapper;
+    private final DepartmentRepository departmentRepository;
 
-    public StudentService(StudentRepository studentRepository, StudentProfileMapper studentProfileMapper) {
+    public StudentService(StudentRepository studentRepository, StudentProfileMapper studentProfileMapper, DepartmentRepository departmentRepository) {
         this.studentRepository = studentRepository;
         this.studentProfileMapper = studentProfileMapper;
+        this.departmentRepository = departmentRepository;
     }
 
     // CREATE
@@ -39,6 +43,11 @@ public class StudentService {
             throw new DuplicateResourceException
                     ("Student with email " + student.getEmail() + " already exists");
         }
+        Long departmentId = studentRequestDTO.getDepartmentId();
+        Department department = departmentRepository.findById(departmentId).orElseThrow(
+                () -> new ResourceNotFoundException("Department not found for department id: " + departmentId)
+        );
+        student.setDepartment(department);
         StudentProfile studentProfile = studentProfileMapper.mapToStudentProfile(studentRequestDTO.getStudentProfile());
         student.setStudentProfile(studentProfile);
         Student studentResp = studentRepository.save(student);
@@ -169,17 +178,12 @@ public class StudentService {
         student.setAge(studentRequestDTO.getAge());
         student.setEmail(studentRequestDTO.getEmail());
         student.setRollNo(studentRequestDTO.getRollNo());
-
         student.setDeleted(false);
-
         return student;
     }
 
-    private CreateStudentResponseDTO mapToCreateStudentResponseDTO
-            (Student student) {
-
-        CreateStudentResponseDTO responseDTO =
-                new CreateStudentResponseDTO();
+    private CreateStudentResponseDTO mapToCreateStudentResponseDTO(Student student) {
+        CreateStudentResponseDTO responseDTO = new CreateStudentResponseDTO();
         responseDTO.setId(student.getId());
         responseDTO.setName(student.getName());
         responseDTO.setAge(student.getAge());
@@ -190,6 +194,7 @@ public class StudentService {
         StudentProfileResponseDTO studentProfileResponse = studentProfileMapper
                 .mapToStudentProfileResponseDTO(student.getStudentProfile());
         responseDTO.setStudentProfile(studentProfileResponse);
+        responseDTO.setDepartmentId(student.getDepartment().getId());
         return responseDTO;
     }
 
