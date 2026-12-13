@@ -98,10 +98,15 @@ public class StudentService {
                 .orElseThrow(() -> new ResourceNotFoundException
                         ("Student with id " + id + " not found."));
 
+        Long departmentId = studentRequestDTO.getDepartmentId();
+        Department department = departmentRepository.findById(departmentId).orElseThrow(
+                () -> new ResourceNotFoundException("Department not found for departmentId: " + departmentId)
+        );
 
         existingStudent.setName(studentRequestDTO.getName());
         existingStudent.setAge(studentRequestDTO.getAge());
         existingStudent.setRollNo(studentRequestDTO.getRollNo());
+        existingStudent.setDepartment(department);
 
         Student savedStudent = studentRepository.save(existingStudent);
         return mapToUpdateStudentResponseDTO(savedStudent);

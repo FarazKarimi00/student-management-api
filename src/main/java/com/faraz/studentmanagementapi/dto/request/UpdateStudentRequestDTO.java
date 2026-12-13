@@ -1,9 +1,6 @@
 package com.faraz.studentmanagementapi.dto.request;
 
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -24,6 +21,7 @@ public class UpdateStudentRequestDTO {
     @NotNull(message = "Roll number is required")
     private Integer rollNo;
 
-    @NotBlank(message = "Subject is required")
-    private String subject;
+    @NotNull(message = "Department id cannot be empty or null")
+    @Positive
+    private Long departmentId;
 }

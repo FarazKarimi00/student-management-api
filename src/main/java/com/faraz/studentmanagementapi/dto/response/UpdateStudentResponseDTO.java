@@ -15,6 +15,6 @@ public class UpdateStudentResponseDTO {
     private int age;
     private String email;
     private int rollNo;
-    private String subject;
+    private Long departmentId;
     private LocalDateTime updatedAt;
 }

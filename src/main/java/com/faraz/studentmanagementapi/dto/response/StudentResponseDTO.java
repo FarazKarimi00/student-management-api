@@ -15,7 +15,6 @@ public class StudentResponseDTO {
     private int age;
     private String email;
     private int rollNo;
-    private String subject;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private StudentProfileResponseDTO studentProfile;

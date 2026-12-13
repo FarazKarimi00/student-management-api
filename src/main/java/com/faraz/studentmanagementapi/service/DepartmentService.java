@@ -3,11 +3,15 @@ package com.faraz.studentmanagementapi.service;
 import com.faraz.studentmanagementapi.aop.annotation.TrackExecutionTime;
 import com.faraz.studentmanagementapi.dto.request.DepartmentRequestDTO;
 import com.faraz.studentmanagementapi.dto.response.DepartmentResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.StudentOverviewResponseDTO;
 import com.faraz.studentmanagementapi.entity.Department;
+import com.faraz.studentmanagementapi.entity.Student;
 import com.faraz.studentmanagementapi.exception.DuplicateResourceException;
 import com.faraz.studentmanagementapi.exception.ResourceNotFoundException;
 import com.faraz.studentmanagementapi.repository.DepartmentRepository;
+import com.faraz.studentmanagementapi.repository.StudentRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,8 +19,10 @@ import java.util.List;
 @Service
 public class DepartmentService {
     private final DepartmentRepository departmentRepository;
-    public DepartmentService(DepartmentRepository departmentRepository) {
+    private final StudentRepository studentRepository;
+    public DepartmentService(DepartmentRepository departmentRepository, StudentRepository studentRepository) {
         this.departmentRepository = departmentRepository;
+        this.studentRepository = studentRepository;
     }
 
     // CREATE DEPARTMENT
@@ -83,6 +89,23 @@ public class DepartmentService {
         departmentRepository.delete(departmentToDelete);
     }
 
+    // GET STUDENTS BY DEPARTMENT ID
+    @TrackExecutionTime(operation = "GET_STUDENTS_BY_DEPARTMENT_ID")
+    @Transactional(readOnly = true)
+    public List<StudentOverviewResponseDTO> getStudentsByDepartmentId(Long departmentId) {
+        if(!departmentRepository.existsById(departmentId)) {
+            throw new ResourceNotFoundException("Department not found for id: " + departmentId);
+        }
+        List<Student> studentList = studentRepository.findByDepartmentIdAndDeletedFalse(departmentId);
+        List<StudentOverviewResponseDTO> responseList = new ArrayList<>();
+        for(Student student : studentList) {
+            StudentOverviewResponseDTO response = mapToStudentOverView(student);
+            response.setDepartmentId(departmentId);
+            responseList.add(response);
+        }
+        return responseList;
+    }
+
     // MAPPING METHODS
     private Department mapToDepartment(DepartmentRequestDTO request) {
         Department department = new Department();
@@ -101,6 +124,18 @@ public class DepartmentService {
         response.setHodName(department.getHodName());
         response.setActive(department.isActive());
         return response;
+    }
+
+    private StudentOverviewResponseDTO mapToStudentOverView(Student student) {
+        StudentOverviewResponseDTO studentOverviewResp = new StudentOverviewResponseDTO();
+        studentOverviewResp.setId(student.getId());
+        studentOverviewResp.setName(student.getName());
+        studentOverviewResp.setAge(student.getAge());
+        studentOverviewResp.setEmail(student.getEmail());
+        studentOverviewResp.setRollNo(student.getRollNo());
+        studentOverviewResp.setCreatedAt(student.getCreatedAt());
+        studentOverviewResp.setUpdatedAt(student.getUpdatedAt());
+        return studentOverviewResp;
     }
 
     // Check methods
