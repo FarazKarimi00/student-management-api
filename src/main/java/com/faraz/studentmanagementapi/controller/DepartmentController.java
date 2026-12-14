@@ -3,6 +3,7 @@ package com.faraz.studentmanagementapi.controller;
 import com.faraz.studentmanagementapi.dto.request.DepartmentRequestDTO;
 import com.faraz.studentmanagementapi.dto.response.ApiSuccessResponseDTO;
 import com.faraz.studentmanagementapi.dto.response.DepartmentResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.StudentOverviewResponseDTO;
 import com.faraz.studentmanagementapi.service.DepartmentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -84,6 +85,18 @@ public class DepartmentController {
                         "Department deleted successfully",
                         null
                 );
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{departmentId}/students")
+    public ResponseEntity<ApiSuccessResponseDTO<List<StudentOverviewResponseDTO>>> getAllStudents(@PathVariable Long departmentId) {
+        List<StudentOverviewResponseDTO> studentList = departmentService.getStudentsByDepartmentId(departmentId);
+        ApiSuccessResponseDTO<List<StudentOverviewResponseDTO>> response = new ApiSuccessResponseDTO<>(
+                LocalDateTime.now(),
+                true,
+                "Students fetched successfully",
+                studentList
+        );
         return ResponseEntity.ok(response);
     }
 }
