@@ -9,12 +9,14 @@ import com.faraz.studentmanagementapi.dto.response.StudentProfileResponseDTO;
 import com.faraz.studentmanagementapi.dto.response.StudentResponseDTO;
 import com.faraz.studentmanagementapi.dto.response.UpdateStudentResponseDTO;
 import com.faraz.studentmanagementapi.entity.Department;
+import com.faraz.studentmanagementapi.entity.SportsClub;
 import com.faraz.studentmanagementapi.entity.Student;
 import com.faraz.studentmanagementapi.entity.StudentProfile;
 import com.faraz.studentmanagementapi.exception.DuplicateResourceException;
 import com.faraz.studentmanagementapi.exception.ResourceNotFoundException;
 import com.faraz.studentmanagementapi.mapper.StudentProfileMapper;
 import com.faraz.studentmanagementapi.repository.DepartmentRepository;
+import com.faraz.studentmanagementapi.repository.SportsClubRepository;
 import com.faraz.studentmanagementapi.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,11 +30,18 @@ public class StudentService {
     private final StudentRepository studentRepository;
     private final StudentProfileMapper studentProfileMapper;
     private final DepartmentRepository departmentRepository;
+    private final SportsClubRepository sportsClubRepository;
 
-    public StudentService(StudentRepository studentRepository, StudentProfileMapper studentProfileMapper, DepartmentRepository departmentRepository) {
+    public StudentService(
+            StudentRepository studentRepository,
+            StudentProfileMapper studentProfileMapper,
+            DepartmentRepository departmentRepository,
+            SportsClubRepository sportsClubRepository
+    ) {
         this.studentRepository = studentRepository;
         this.studentProfileMapper = studentProfileMapper;
         this.departmentRepository = departmentRepository;
+        this.sportsClubRepository = sportsClubRepository;
     }
 
     // CREATE
@@ -173,6 +182,23 @@ public class StudentService {
         return studentProfileMapper.mapToStudentProfileResponseDTO(studentProfile);
     }
 
+    // Students joining sports club
+    @TrackExecutionTime
+    @Transactional
+    public void joinSportsClub(Long studentId, Long sportsId) {
+        Student student = studentRepository.findByIdAndDeletedIsFalse(studentId).orElseThrow(
+                () -> new ResourceNotFoundException("Student not found for id: " + studentId)
+        );
+        SportsClub sportsClub = sportsClubRepository.findById(sportsId).orElseThrow(
+                () -> new ResourceNotFoundException("Sports not found for id: " + sportsId)
+        );
+        for(SportsClub club : student.getSportsClubs()) {
+            if(club.getId().equals(sportsClub.getId())) {
+                throw new DuplicateResourceException("Student is already assigned to this club");
+            }
+        }
+        student.getSportsClubs().add(sportsClub);
+    }
 
     // MAPPING METHODS
     private Student mapToEntity
