@@ -138,10 +138,17 @@ public class StudentController {
         return ResponseEntity.ok(response);
     }
 
-    // JOINING SPORTS CLUB
+    // STUDENT JOINING SPORTS CLUB
     @PostMapping("/{studentId}/join-sport-club/{sportId}")
     public ResponseEntity<Void> joinSportsClub(@PathVariable Long studentId, @PathVariable Long sportId) {
         studentService.joinSportsClub(studentId, sportId);
+        return ResponseEntity.noContent().build();
+    }
+
+    // STUDENT LEAVING SPORT CLUB
+    @DeleteMapping("/{studentId}/remove-sport-club/{sportClubId}")
+    public ResponseEntity<Void> leaveSportClub(@PathVariable Long studentId, @PathVariable Long sportClubId) {
+        studentService.removeFromSportClub(studentId, sportClubId);
         return ResponseEntity.noContent().build();
     }
 }

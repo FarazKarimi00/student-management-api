@@ -22,7 +22,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class StudentService {
@@ -124,7 +126,6 @@ public class StudentService {
     // DELETE
     @TrackExecutionTime(operation = "DELETE_STUDENT")
     public void deleteStudent(Long id) {
-
         Student studentToDelete = studentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException
                         ("Student with id " + id + " not found."));
@@ -139,8 +140,6 @@ public class StudentService {
                 .findByIdAndDeletedIsFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException
                         ("Student with id " + id + " not found"));
-
-
         studentToDelete.setDeleted(true);
         studentToDelete.setUpdatedAt(LocalDateTime.now());
         studentRepository.save(studentToDelete);
@@ -183,7 +182,7 @@ public class StudentService {
     }
 
     // Students joining sports club
-    @TrackExecutionTime
+    @TrackExecutionTime(operation = "JOIN_SPORT_CLUB")
     @Transactional
     public void joinSportsClub(Long studentId, Long sportsId) {
         Student student = studentRepository.findByIdAndDeletedIsFalse(studentId).orElseThrow(
@@ -199,6 +198,33 @@ public class StudentService {
         }
         student.getSportsClubs().add(sportsClub);
     }
+
+    // REMOVING STUDENT FROM SPORT CLUB
+    @TrackExecutionTime(operation = "REMOVE_STUDENT_FROM_SPORT_CLUB")
+    @Transactional
+    public void removeFromSportClub(Long studentId, Long sportClubId) {
+        Student student = studentRepository.findByIdAndDeletedIsFalse(studentId).orElseThrow(
+                () -> new ResourceNotFoundException("Student not found for id: " + studentId)
+        );
+        if(!sportsClubRepository.existsById(sportClubId)) {
+            throw new ResourceNotFoundException("Sport club not found for id: " + sportClubId);
+        }
+        boolean isRemoved = false;
+        Iterator<SportsClub> iterator = student.getSportsClubs().iterator();
+        while (iterator.hasNext()) {
+            SportsClub sportClub = iterator.next();
+            if(Objects.equals(sportClub.getId(), sportClubId)) {
+                iterator.remove();
+                isRemoved = true;
+                break;
+            }
+        }
+        if(!isRemoved) {
+            throw new ResourceNotFoundException("Student with id: " + studentId +
+                    " is not associated with sport club with id: " + sportClubId);
+        }
+    }
+
 
     // MAPPING METHODS
     private Student mapToEntity
