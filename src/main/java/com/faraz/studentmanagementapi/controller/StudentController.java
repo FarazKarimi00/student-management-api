@@ -151,6 +151,19 @@ public class StudentController {
         studentService.removeFromSportClub(studentId, sportClubId);
         return ResponseEntity.noContent().build();
     }
+
+    //SPORT CLUBS ASSOCIATED WITH STUDENT
+    @GetMapping("/{studentId}/sports-clubs")
+    public ResponseEntity<ApiSuccessResponseDTO<List<SportsClubResponseDTO>>> sportsClubsAssociatedWithStudent(@PathVariable Long studentId) {
+        List<SportsClubResponseDTO> list = studentService.sportsClubAssociatedWithStudent(studentId);
+        ApiSuccessResponseDTO<List<SportsClubResponseDTO>> response = new ApiSuccessResponseDTO<>(
+                LocalDateTime.now(),
+                true,
+                "Sports clubs associated with student fetched successfully",
+                list
+        );
+        return ResponseEntity.ok(response);
+    }
 }
 
 

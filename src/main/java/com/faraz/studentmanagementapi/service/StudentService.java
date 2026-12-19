@@ -4,16 +4,14 @@ import com.faraz.studentmanagementapi.aop.annotation.TrackExecutionTime;
 import com.faraz.studentmanagementapi.dto.request.CreateStudentRequestDTO;
 import com.faraz.studentmanagementapi.dto.request.StudentProfileRequestDTO;
 import com.faraz.studentmanagementapi.dto.request.UpdateStudentRequestDTO;
-import com.faraz.studentmanagementapi.dto.response.CreateStudentResponseDTO;
-import com.faraz.studentmanagementapi.dto.response.StudentProfileResponseDTO;
-import com.faraz.studentmanagementapi.dto.response.StudentResponseDTO;
-import com.faraz.studentmanagementapi.dto.response.UpdateStudentResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.*;
 import com.faraz.studentmanagementapi.entity.Department;
 import com.faraz.studentmanagementapi.entity.SportsClub;
 import com.faraz.studentmanagementapi.entity.Student;
 import com.faraz.studentmanagementapi.entity.StudentProfile;
 import com.faraz.studentmanagementapi.exception.DuplicateResourceException;
 import com.faraz.studentmanagementapi.exception.ResourceNotFoundException;
+import com.faraz.studentmanagementapi.mapper.SportsClubMapper;
 import com.faraz.studentmanagementapi.mapper.StudentProfileMapper;
 import com.faraz.studentmanagementapi.repository.DepartmentRepository;
 import com.faraz.studentmanagementapi.repository.SportsClubRepository;
@@ -22,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -33,17 +32,20 @@ public class StudentService {
     private final StudentProfileMapper studentProfileMapper;
     private final DepartmentRepository departmentRepository;
     private final SportsClubRepository sportsClubRepository;
+    private final SportsClubMapper sportsClubMapper;
 
     public StudentService(
             StudentRepository studentRepository,
             StudentProfileMapper studentProfileMapper,
             DepartmentRepository departmentRepository,
-            SportsClubRepository sportsClubRepository
+            SportsClubRepository sportsClubRepository,
+            SportsClubMapper sportsClubMapper
     ) {
         this.studentRepository = studentRepository;
         this.studentProfileMapper = studentProfileMapper;
         this.departmentRepository = departmentRepository;
         this.sportsClubRepository = sportsClubRepository;
+        this.sportsClubMapper = sportsClubMapper;
     }
 
     // CREATE
@@ -223,6 +225,20 @@ public class StudentService {
             throw new ResourceNotFoundException("Student with id: " + studentId +
                     " is not associated with sport club with id: " + sportClubId);
         }
+    }
+
+    // SPORT CLUBS ASSOCIATED WITH STUDENT
+    @TrackExecutionTime(operation = "SPORT CLUBS ASSOCIATED WITH STUDENT")
+    @Transactional(readOnly = true)
+    public List<SportsClubResponseDTO> sportsClubAssociatedWithStudent(Long studentId) {
+        Student student = studentRepository.findByIdAndDeletedIsFalse(studentId).orElseThrow(
+                () -> new ResourceNotFoundException("Student not found for id: " + studentId)
+        );
+        List<SportsClubResponseDTO> responseList = new ArrayList<>();
+        for(SportsClub sportClub : student.getSportsClubs()) {
+            responseList.add(sportsClubMapper.mapToSportsClubResponseDTO(sportClub));
+        }
+        return responseList;
     }
 
 

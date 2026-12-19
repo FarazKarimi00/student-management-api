@@ -3,6 +3,7 @@ package com.faraz.studentmanagementapi.controller;
 import com.faraz.studentmanagementapi.dto.request.SportsClubRequestDTO;
 import com.faraz.studentmanagementapi.dto.response.ApiSuccessResponseDTO;
 import com.faraz.studentmanagementapi.dto.response.SportsClubResponseDTO;
+import com.faraz.studentmanagementapi.dto.response.StudentOverviewResponseDTO;
 import com.faraz.studentmanagementapi.service.SportsClubService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -76,5 +77,16 @@ public class SportsClubController {
     public ResponseEntity<Void> deleteSport(@PathVariable Long id) {
         sportsClubService.deleteSport(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{sportClubId}/students")
+    public ResponseEntity<ApiSuccessResponseDTO<List<StudentOverviewResponseDTO>>> getAllStudents(@PathVariable Long sportClubId) {
+        ApiSuccessResponseDTO<List<StudentOverviewResponseDTO>> response = new ApiSuccessResponseDTO<>(
+                LocalDateTime.now(),
+                true,
+                "Students fetched successfully for sport club with id: " + sportClubId,
+                sportsClubService.getAllStudents(sportClubId)
+        );
+        return ResponseEntity.ok(response);
     }
 }
